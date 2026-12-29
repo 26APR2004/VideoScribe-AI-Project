@@ -1,0 +1,3 @@
+# Optional local development stack (MySQL, backend, frontend)
+# Uncomment and configure services as you build each layer.
+services: {}
