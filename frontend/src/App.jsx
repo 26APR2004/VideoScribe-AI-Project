@@ -1,16 +1,20 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
-import Home from './pages/Home.jsx'
+import UserPage from './pages/UserPage.jsx'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <MotionConfig reducedMotion="user">
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/user" element={<UserPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </MotionConfig>
   )
 }

@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply antialiased bg-white text-[#3d2142] dark:bg-slate-950 dark:text-white;
+  }
+
+  ::selection {
+    @apply bg-violet-500/20 text-[#3d2142] dark:bg-violet-500/40 dark:text-white;
+  }
+}
