@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
-import { AlertCircleIcon } from '../components/Icons.jsx'
+import { AlertCircleIcon, CheckIcon } from '../components/Icons.jsx'
 import Input from '../components/Input.jsx'
 import SubmitButton from '../components/SubmitButton.jsx'
 import { useAuth } from '../hooks/useAuth.js'
@@ -11,7 +11,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ email: '', password: '' })
+  const location = useLocation()
+  const registeredEmail = location.state?.registered ? location.state?.email || '' : ''
+  const [form, setForm] = useState({ email: registeredEmail, password: '' })
   const [errors, setErrors] = useState({})
   const [apiError, setApiError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -48,6 +50,15 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to access your VideoScribe workspace">
+      {location.state?.registered && (
+        <p
+          role="status"
+          className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+        >
+          <CheckIcon className="h-4 w-4 shrink-0" />
+          Account created! Log in to open your workspace.
+        </p>
+      )}
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Input
           label="Email"

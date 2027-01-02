@@ -58,8 +58,11 @@ export default function Register() {
 
     setLoading(true)
     try {
-      await register(form)
-      navigate('/user', { replace: true })
+      const createdUser = await register(form)
+      navigate('/login', {
+        replace: true,
+        state: { registered: true, email: createdUser.email },
+      })
     } catch (err) {
       setApiError(err?.message || 'Unable to create your account right now. Please try again.')
     } finally {

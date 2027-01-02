@@ -3,6 +3,16 @@
 // to your FastAPI backend once it is ready (e.g., import.meta.env.VITE_API_URL).
 
 const STORAGE_KEY = 'videoscribe_user'
+const ACCOUNTS_KEY = 'videoscribe_registered_names'
+
+function getRegisteredNames() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
 
 export function getCurrentUser() {
   try {
@@ -24,17 +34,25 @@ function saveUser(user) {
 
 export async function loginUser({ email }) {
   const normalizedEmail = email.trim().toLowerCase()
+  const registeredNames = getRegisteredNames()
   const fallbackName = normalizedEmail.split('@')[0].replace(/[._-]+/g, ' ')
-  const displayName = fallbackName.replace(/\b\w/g, (char) => char.toUpperCase())
+  const displayName =
+    registeredNames[normalizedEmail] ||
+    fallbackName.replace(/\b\w/g, (char) => char.toUpperCase())
   return saveUser({ name: displayName, email: normalizedEmail, role: 'user' })
 }
 
 export async function registerUser({ name, email }) {
-  return saveUser({
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    role: 'user',
-  })
+  const normalizedEmail = email.trim().toLowerCase()
+  const trimmedName = name.trim()
+  try {
+    const registeredNames = getRegisteredNames()
+    registeredNames[normalizedEmail] = trimmedName
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(registeredNames))
+  } catch {
+    // Ignore storage errors (e.g., restricted browsing mode).
+  }
+  return { name: trimmedName, email: normalizedEmail, role: 'user' }
 }
 
 export function logoutUser() {
